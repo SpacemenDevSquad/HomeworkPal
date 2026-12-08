@@ -29,7 +29,9 @@ struct SettingsView: View {
             .background(Theme.background)
             .foregroundStyle(Theme.primaryText)
             .tint(Theme.primaryText)
+            .clearsLargeTabBar()
             .navigationTitle("Settings")
+            .mainScreenTitleStyle()
             .navigationDestination(for: SettingsDestination.self) { destination in
                 switch destination {
                 case .notifications:
