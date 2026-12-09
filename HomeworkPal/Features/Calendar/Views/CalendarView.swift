@@ -65,8 +65,10 @@ struct CalendarView: View {
                     change(to: date)
                 }
             }
+            .clearsLargeTabBar()
             // The system large title keeps "Calendar" at the same height as the other tabs' titles.
             .navigationTitle("Calendar")
+            .mainScreenTitleStyle()
             .toolbar {
                 if !viewModel.isShowingToday {
                     ToolbarItem(placement: .primaryAction) {
@@ -256,6 +258,7 @@ private struct WeekPickerSheet: View {
         .foregroundStyle(Theme.primaryText)
         .presentationDetents([.fraction(Self.sheetHeightFraction), .large])
         .presentationBackground(Theme.background)
+        .enlargedSheetText()
     }
 }
 

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ActivitiesView: View {
     @StateObject private var viewModel: ActivitiesViewModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// Kept to build each class's detail screen, which has its own view model over the same shared data.
     private let planner: PlannerViewModel
@@ -21,8 +22,10 @@ struct ActivitiesView: View {
                 .animation(.default, value: viewModel.selectedKind)
                 .background(Theme.background)
                 .tint(Theme.primaryText)
+                .clearsLargeTabBar()
                 // Matches the selected tab, so the title reads "Classes" or "Activities".
                 .navigationTitle(viewModel.selectedKind == .activity ? "Activities" : "Classes")
+                .mainScreenTitleStyle()
                 .navigationDestination(for: Course.self) { course in
                     CourseDetailView(planner: planner, course: course)
                 }
@@ -30,16 +33,10 @@ struct ActivitiesView: View {
                     AssignmentDetailView(planner: planner, assignmentID: link.id)
                 }
                 .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button(action: viewModel.startAddingCourse) {
-                            // Brown on orange keeps contrast; the prominent style otherwise defaults to white.
-                            Image(systemName: "plus")
-                                .foregroundStyle(Theme.primaryText)
-                        }
-                        .buttonStyle(.glassProminent)
-                        .tint(Theme.accent)
-                        .accessibilityLabel(viewModel.selectedKind == .activity ? Text("Add Activity") : Text("Add Class"))
-                    }
+                    AddToolbarButton(
+                        accessibilityLabel: viewModel.selectedKind == .activity ? Text("Add Activity") : Text("Add Class"),
+                        action: viewModel.startAddingCourse
+                    )
                 }
                 .sheet(isPresented: $viewModel.isAddingCourse) {
                     AddCourseView(existingCourses: viewModel.courses, kind: viewModel.selectedKind, onSave: viewModel.addCourse)
@@ -61,6 +58,7 @@ struct ActivitiesView: View {
             Text("Activities").tag(CourseKind.activity)
         }
         .pickerStyle(.segmented)
+        .controlSize(horizontalSizeClass == .regular ? .extraLarge : .regular)
         .padding(.horizontal)
         .padding(.bottom, 8)
     }

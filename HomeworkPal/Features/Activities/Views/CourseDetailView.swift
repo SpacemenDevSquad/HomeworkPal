@@ -25,6 +25,7 @@ struct CourseDetailView: View {
             }
         }
         .background(Theme.background)
+        .clearsLargeTabBar()
         .navigationTitle(viewModel.course.name)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

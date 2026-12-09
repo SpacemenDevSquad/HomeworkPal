@@ -16,6 +16,7 @@ struct NotificationSettingsView: View {
         .background(Theme.background)
         .foregroundStyle(Theme.primaryText)
         .tint(Theme.primaryText)
+        .clearsLargeTabBar()
         .navigationTitle("Notifications")
         .navigationBarTitleDisplayMode(.inline)
         .animation(.default, value: viewModel.notificationsEnabled)

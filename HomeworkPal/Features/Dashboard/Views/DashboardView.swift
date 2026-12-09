@@ -1,8 +1,11 @@
 import SwiftUI
 
 struct DashboardView: View {
+    private static let iPadEmptyStateTopPadding: CGFloat = 160
+
     @StateObject private var viewModel: DashboardViewModel
     @Environment(NotificationsViewModel.self) private var notifications
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     /// Held so a tapped notification can push its assignment.
     @State private var path: [AssignmentLink] = []
 
@@ -25,21 +28,17 @@ struct DashboardView: View {
             }
             .background(Theme.background)
             .tint(Theme.primaryText)
+            .clearsLargeTabBar()
             .navigationTitle("Upcoming")
+            .mainScreenTitleStyle()
             .navigationDestination(for: AssignmentLink.self) { link in
                 AssignmentDetailView(planner: planner, assignmentID: link.id)
             }
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button(action: viewModel.startAddingAssignment) {
-                        // Brown on orange keeps contrast; the prominent style otherwise defaults to white.
-                        Image(systemName: "plus")
-                            .foregroundStyle(Theme.primaryText)
-                    }
-                    .buttonStyle(.glassProminent)
-                    .tint(Theme.accent)
-                    .accessibilityLabel(Text("Add Assignment"))
-                }
+                AddToolbarButton(
+                    accessibilityLabel: Text("Add Assignment"),
+                    action: viewModel.startAddingAssignment
+                )
             }
             .sheet(isPresented: $viewModel.isAddingAssignment, onDismiss: viewModel.presentQueuedCalendarEvent) {
                 AddAssignmentView(courses: viewModel.courses, onSave: viewModel.addAssignment)
@@ -71,6 +70,8 @@ struct DashboardView: View {
                 : Text("Tap + to add homework.")
         )
         .foregroundStyle(Theme.primaryText)
+        // Sits lower on iPad's taller screen instead of crowding the title.
+        .padding(.top, horizontalSizeClass == .regular ? Self.iPadEmptyStateTopPadding : 0)
     }
 
     private var assignmentList: some View {

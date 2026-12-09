@@ -5,6 +5,8 @@ import UserNotifications
 
 @main
 struct HomeworkPalApp: App {
+    private static let iPadSegmentFontSize: CGFloat = 19
+
     /// The one shared copy of the student's data; every tab reads and writes through it.
     @State private var planner: PlannerViewModel
     /// When the planner last synced with iCloud, shown in Settings.
@@ -30,6 +32,12 @@ struct HomeworkPalApp: App {
         let titleColor = UIColor(Theme.primaryText)
         UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: titleColor]
         UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: titleColor]
+
+        // Segmented controls ignore SwiftUI's text size, so iPad's larger text has to be set here too.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let segmentFont = UIFont.systemFont(ofSize: Self.iPadSegmentFontSize, weight: .medium)
+            UISegmentedControl.appearance().setTitleTextAttributes([.font: segmentFont], for: .normal)
+        }
     }
 
     var body: some Scene {

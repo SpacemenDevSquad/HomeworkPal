@@ -77,6 +77,9 @@ struct AddAssignmentView: View {
             }
         }
         .presentationBackground(Theme.background)
+        // A roomier sheet on iPad; iPhone sheets are full width either way.
+        .presentationSizing(.page)
+        .enlargedSheetText()
     }
 
     private func delete() {

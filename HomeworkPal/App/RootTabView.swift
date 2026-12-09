@@ -1,30 +1,43 @@
 import SwiftUI
 
 struct RootTabView: View {
-    private enum AppTab: Hashable {
-        case dashboard, calendar, activities, settings
-    }
+    /// How many text sizes larger everything is drawn on iPad.
+    private static let iPadTextSizeSteps = 3
 
     @Environment(PlannerViewModel.self) private var planner
     @Environment(NotificationsViewModel.self) private var notifications
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedTab = AppTab.dashboard
+    @State private var largeTabBarHeight: CGFloat = 0
+
+    /// True on iPad, except in a narrow window, which gets the iPhone layout.
+    private var usesLargeLayout: Bool { horizontalSizeClass == .regular }
+
+    private var textSizeSteps: Int { usesLargeLayout ? Self.iPadTextSizeSteps : 0 }
 
     var body: some View {
         @Bindable var planner = planner
         TabView(selection: $selectedTab) {
-            Tab("Dashboard", systemImage: "checklist", value: AppTab.dashboard) {
-                DashboardView(planner: planner)
-            }
-            Tab("Calendar", systemImage: "calendar", value: AppTab.calendar) {
-                CalendarView(planner: planner)
-            }
-            Tab("Activities", systemImage: "books.vertical", value: AppTab.activities) {
-                ActivitiesView(planner: planner)
-            }
-            Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
-                SettingsView(planner: planner)
+            ForEach(AppTab.allCases) { tab in
+                Tab(tab.title, systemImage: tab.systemImage, value: tab) {
+                    screen(for: tab)
+                        .toolbarVisibility(usesLargeLayout ? .hidden : .automatic, for: .tabBar)
+                }
             }
         }
+        // Each screen reserves this much room itself with `clearsLargeTabBar()`.
+        .environment(\.largeTabBarHeight, usesLargeLayout ? largeTabBarHeight : 0)
+        .overlay(alignment: .bottom) {
+            if usesLargeLayout {
+                LargeTabBar(selection: $selectedTab)
+                    .padding(.top, 8)
+                    .onGeometryChange(for: CGFloat.self, of: \.size.height) { largeTabBarHeight = $0 }
+            }
+        }
+        .dynamicTypeSize(dynamicTypeSize.enlarged(by: textSizeSteps))
+        // Passed down for sheets, which don't inherit the text size above.
+        .environment(\.textSizeSteps, textSizeSteps)
         // A tapped reminder opens on the Dashboard, which pushes the assignment itself.
         .onChange(of: notifications.assignmentToOpen, initial: true) { _, assignmentID in
             if assignmentID != nil {
@@ -36,6 +49,16 @@ struct RootTabView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(planner.errorMessage ?? "")
+        }
+    }
+
+    @ViewBuilder
+    private func screen(for tab: AppTab) -> some View {
+        switch tab {
+        case .dashboard: DashboardView(planner: planner)
+        case .calendar: CalendarView(planner: planner)
+        case .activities: ActivitiesView(planner: planner)
+        case .settings: SettingsView(planner: planner)
         }
     }
 }

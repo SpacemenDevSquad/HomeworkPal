@@ -26,6 +26,7 @@ struct AssignmentDetailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background)
+        .clearsLargeTabBar()
         .navigationTitle("Assignment")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

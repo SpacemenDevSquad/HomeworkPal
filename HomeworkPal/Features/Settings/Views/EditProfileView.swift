@@ -29,6 +29,9 @@ struct EditProfileView: View {
         }
         .tint(Theme.primaryText)
         .presentationBackground(Theme.background)
+        // A roomier sheet on iPad; iPhone sheets are full width either way.
+        .presentationSizing(.page)
+        .enlargedSheetText()
         .fullScreenCover(isPresented: $viewModel.isShowingCamera) {
             CameraPicker { photo in
                 viewModel.cameraFinished(with: photo)
