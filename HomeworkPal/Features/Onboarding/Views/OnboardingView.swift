@@ -24,6 +24,11 @@ struct OnboardingView: View {
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
+        // A student who already has classes or assignments (an existing install, or data synced from
+        // iCloud) skips onboarding as soon as the planner has loaded them.
+        .onChange(of: !planner.courses.isEmpty || !planner.assignments.isEmpty, initial: true) {
+            viewModel.skipIfPlannerHasData()
+        }
         // The tab bar normally shows planner errors, but it isn't on screen yet.
         .alert("Something Went Wrong", isPresented: $planner.isShowingError) {
             Button("OK", role: .cancel) {}
