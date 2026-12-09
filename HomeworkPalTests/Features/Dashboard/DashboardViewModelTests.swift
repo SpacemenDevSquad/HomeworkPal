@@ -120,4 +120,55 @@ struct DashboardViewModelTests {
 
         #expect(planner.assignments.first?.isAddedToCalendar == true)
     }
+
+    // MARK: - Class filter
+
+    @Test func filterShowsOnlySelectedClass() {
+        let viewModel = makeViewModel(assignments: [overdueAssignment, laterAssignment])
+
+        viewModel.selectedCourseID = Course.biology.id
+
+        #expect(viewModel.isFiltering)
+        #expect(viewModel.selectedCourse == .biology)
+        #expect(viewModel.sections.flatMap(\.assignments).map(\.id) == [laterAssignment.id])
+    }
+
+    @Test func clearingFilterShowsEveryClass() {
+        let viewModel = makeViewModel(assignments: [overdueAssignment, laterAssignment])
+        viewModel.selectedCourseID = Course.biology.id
+
+        viewModel.clearFilter()
+
+        #expect(!viewModel.isFiltering)
+        #expect(viewModel.sections.flatMap(\.assignments).count == 2)
+    }
+
+    @Test func filterForDeletedClassShowsEveryClass() {
+        let planner = PlannerViewModel(courses: Course.sampleData, assignments: [overdueAssignment, laterAssignment])
+        let viewModel = DashboardViewModel(planner: planner)
+        viewModel.selectedCourseID = Course.biology.id
+
+        planner.deleteCourse(.biology)
+
+        #expect(!viewModel.isFiltering)
+        #expect(viewModel.sections.flatMap(\.assignments).map(\.id) == [overdueAssignment.id])
+    }
+
+    @Test func classWithNothingDueIsFilteredEmptyNotEmptyState() {
+        let viewModel = makeViewModel(assignments: [overdueAssignment])
+
+        viewModel.selectedCourseID = Course.chemistry.id
+
+        #expect(viewModel.sections.isEmpty)
+        #expect(viewModel.isFilteredEmpty)
+        #expect(!viewModel.isEmpty)
+    }
+
+    @Test func filterChoicesSplitClassesAndActivities() {
+        let viewModel = makeViewModel(assignments: [])
+
+        #expect(viewModel.filterClasses.allSatisfy { $0.kind == .schoolClass })
+        #expect(viewModel.filterActivities.map(\.name) == ["Soccer", "Theater"])
+        #expect(viewModel.filterClasses.count + viewModel.filterActivities.count == Course.sampleData.count)
+    }
 }
