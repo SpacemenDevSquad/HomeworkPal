@@ -51,6 +51,8 @@ final class AssignmentRecord {
     var isCompleted = false
     var isAddedToCalendar = false
     var notes = ""
+    /// `Difficulty` raw value. Records saved before difficulty existed default to medium.
+    var difficultyRawValue = Difficulty.medium.rawValue
     var course: CourseRecord?
 
     init(_ assignment: Assignment, course: CourseRecord) {
@@ -65,6 +67,7 @@ final class AssignmentRecord {
         isCompleted = assignment.isCompleted
         isAddedToCalendar = assignment.isAddedToCalendar
         notes = assignment.notes
+        difficultyRawValue = assignment.difficulty.rawValue
         self.course = course
     }
 
@@ -78,7 +81,8 @@ final class AssignmentRecord {
             dueDate: dueDate,
             isCompleted: isCompleted,
             isAddedToCalendar: isAddedToCalendar,
-            notes: notes
+            notes: notes,
+            difficulty: Difficulty(rawValue: difficultyRawValue) ?? .medium
         )
     }
 }

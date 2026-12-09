@@ -11,6 +11,7 @@ final class AddAssignmentViewModel: ObservableObject {
     @Published var dueDate: Date
     @Published var addToCalendar = false
     @Published var notes = ""
+    @Published var difficulty: Difficulty
 
     let courses: [Course]
     /// The assignment being edited, or `nil` when adding a new one.
@@ -25,6 +26,7 @@ final class AddAssignmentViewModel: ObservableObject {
         self.dueDate = editingAssignment?.dueDate ?? Self.defaultDueDate(from: now, calendar: calendar)
         self.title = editingAssignment?.title ?? ""
         self.notes = editingAssignment?.notes ?? ""
+        self.difficulty = editingAssignment?.difficulty ?? .medium
     }
 
     var isEditing: Bool {
@@ -66,7 +68,13 @@ final class AddAssignmentViewModel: ObservableObject {
     func makeAssignment() -> Assignment? {
         guard canSave, let selectedCourse else { return nil }
         guard let editingAssignment else {
-            return Assignment(title: trimmedTitle, course: selectedCourse, dueDate: dueDate, notes: trimmedNotes)
+            return Assignment(
+                title: trimmedTitle,
+                course: selectedCourse,
+                dueDate: dueDate,
+                notes: trimmedNotes,
+                difficulty: difficulty
+            )
         }
         // Editing keeps the id and the completed and calendar status.
         var edited = editingAssignment
@@ -74,6 +82,7 @@ final class AddAssignmentViewModel: ObservableObject {
         edited.course = selectedCourse
         edited.dueDate = dueDate
         edited.notes = trimmedNotes
+        edited.difficulty = difficulty
         return edited
     }
 

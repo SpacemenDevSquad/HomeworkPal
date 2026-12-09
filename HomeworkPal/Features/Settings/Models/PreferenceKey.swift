@@ -12,6 +12,8 @@ enum PreferenceKey {
     static let lastICloudSyncDate = "lastICloudSyncDate"
     /// Set once the student finishes or skips first-launch onboarding.
     static let hasCompletedOnboarding = "hasCompletedOnboarding"
+    /// How Upcoming orders assignments within each section (`UpcomingSortOrder` raw value).
+    static let upcomingSortOrder = "upcomingSortOrder"
 
     /// Every key above, so Clear Data can remove them all.
     static let allKeys = [
@@ -22,6 +24,7 @@ enum PreferenceKey {
         overdueRemindersEnabled,
         iCloudSyncEnabled,
         lastICloudSyncDate,
-        hasCompletedOnboarding
+        hasCompletedOnboarding,
+        upcomingSortOrder
     ]
 }

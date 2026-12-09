@@ -36,6 +36,16 @@ struct SwiftDataPlannerServiceTests {
         #expect(relaunched.courses == [soccer])
     }
 
+    @Test func difficultySurvivesARelaunch() throws {
+        let (service, container) = try makeService()
+        let project = Assignment(title: "Project", course: english, dueDate: .now, difficulty: .extreme)
+        try service.insertCourse(english)
+        try service.insertAssignment(project)
+
+        let relaunched = try SwiftDataPlannerService(container: container).fetchPlanner()
+        #expect(relaunched.assignments.first?.difficulty == .extreme)
+    }
+
     @Test func editsToCoursesAndAssignmentsAreSaved() throws {
         let (service, container) = try makeService()
         let essay = Assignment(title: "Essay", course: english, dueDate: .now)

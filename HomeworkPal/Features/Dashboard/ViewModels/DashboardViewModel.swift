@@ -17,15 +17,23 @@ final class DashboardViewModel: ObservableObject {
     /// The class or activity Upcoming is narrowed to, or `nil` to show everything.
     /// Not saved between launches, so a forgotten filter can never hide work after a relaunch.
     @Published var selectedCourseID: Course.ID?
+    /// Saved between launches: unlike the filter, a sort order never hides any work.
+    @Published var sortOrder: UpcomingSortOrder {
+        didSet { userDefaults.set(sortOrder.rawValue, forKey: PreferenceKey.upcomingSortOrder) }
+    }
 
     /// A just-added assignment waiting for the New Assignment sheet to finish closing, since one sheet
     /// can't be presented while another is still dismissing.
     private var queuedCalendarAssignment: Assignment?
 
     private let planner: PlannerViewModel
+    private let userDefaults: UserDefaults
 
-    init(planner: PlannerViewModel) {
+    init(planner: PlannerViewModel, userDefaults: UserDefaults = .standard) {
         self.planner = planner
+        self.userDefaults = userDefaults
+        sortOrder = userDefaults.string(forKey: PreferenceKey.upcomingSortOrder)
+            .flatMap(UpcomingSortOrder.init(rawValue:)) ?? .dueDate
         PlannerObservation.forwardChanges(from: planner, to: self)
     }
 
@@ -53,13 +61,13 @@ final class DashboardViewModel: ObservableObject {
         planner.courses.filter { $0.kind == .activity }
     }
 
-    /// Open assignments grouped into time buckets, soonest first, narrowed to the selected class if any.
-    /// Empty buckets are left out.
+    /// Open assignments grouped into time buckets, narrowed to the selected class if any, and ordered
+    /// within each bucket by the sort order. Empty buckets are left out.
     var sections: [Section] {
         let selectedCourse = selectedCourse
         let openAssignments = planner.assignments
             .filter { !$0.isCompleted && (selectedCourse == nil || $0.course.id == selectedCourse?.id) }
-            .sorted { $0.dueDate < $1.dueDate }
+            .sorted(by: sortOrder.areInIncreasingOrder)
         let assignmentsByBucket = Dictionary(grouping: openAssignments) { DueBucket.bucket(for: $0.dueDate) }
 
         return DueBucket.allCases.compactMap { bucket in

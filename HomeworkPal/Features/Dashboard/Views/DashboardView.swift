@@ -43,6 +43,7 @@ struct DashboardView: View {
                 AssignmentDetailView(planner: planner, assignmentID: link.id)
             }
             .animation(.default, value: viewModel.selectedCourseID)
+            .animation(.default, value: viewModel.sortOrder)
             .toolbar {
                 if !viewModel.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -109,6 +110,14 @@ struct DashboardView: View {
                     }
                 }
             }
+
+            Section("Sort") {
+                Picker("Sort", selection: $viewModel.sortOrder) {
+                    ForEach(UpcomingSortOrder.allCases) { order in
+                        Text(order.title).tag(order)
+                    }
+                }
+            }
         } label: {
             // Filled while a filter is on, so it's clear some work is hidden.
             Image(systemName: viewModel.isFiltering
@@ -116,7 +125,7 @@ struct DashboardView: View {
                 : "line.3.horizontal.decrease.circle")
                 .foregroundStyle(Theme.primaryText)
         }
-        .accessibilityLabel(Text("Filter by Class"))
+        .accessibilityLabel(Text("Filter and Sort"))
         .accessibilityValue(viewModel.selectedCourse.map { Text($0.name) } ?? Text("All Classes"))
     }
 

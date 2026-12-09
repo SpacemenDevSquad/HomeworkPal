@@ -41,6 +41,7 @@ struct AddAssignmentView: View {
                 detailsSection
                 notesSection
                 courseSection
+                difficultySection
                 if viewModel.isEditing, onDelete != nil {
                     DeleteButtonSection(title: "Delete Assignment") {
                         isConfirmingDeletion = true
@@ -99,6 +100,16 @@ struct AddAssignmentView: View {
             .lineLimit(3...8)
         } header: {
             Text("Notes")
+                .foregroundStyle(Theme.primaryText)
+        }
+        .listRowBackground(Theme.surface)
+    }
+
+    private var difficultySection: some View {
+        Section {
+            DifficultySlider(difficulty: $viewModel.difficulty)
+        } header: {
+            Text("Difficulty")
                 .foregroundStyle(Theme.primaryText)
         }
         .listRowBackground(Theme.surface)

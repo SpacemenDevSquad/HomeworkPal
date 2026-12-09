@@ -14,6 +14,8 @@ nonisolated struct Assignment: Identifiable, Hashable, Codable, Sendable {
     var isAddedToCalendar: Bool
     /// Free-form notes, such as instructions or page numbers. Empty when there are none.
     var notes: String
+    /// How hard the student expects it to be. Assignments saved before this existed load as medium.
+    var difficulty: Difficulty
 
     init(
         id: UUID = UUID(),
@@ -22,7 +24,8 @@ nonisolated struct Assignment: Identifiable, Hashable, Codable, Sendable {
         dueDate: Date,
         isCompleted: Bool = false,
         isAddedToCalendar: Bool = false,
-        notes: String = ""
+        notes: String = "",
+        difficulty: Difficulty = .medium
     ) {
         self.id = id
         self.title = title
@@ -31,6 +34,7 @@ nonisolated struct Assignment: Identifiable, Hashable, Codable, Sendable {
         self.isCompleted = isCompleted
         self.isAddedToCalendar = isAddedToCalendar
         self.notes = notes
+        self.difficulty = difficulty
     }
 }
 

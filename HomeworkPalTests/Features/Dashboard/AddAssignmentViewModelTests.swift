@@ -33,6 +33,26 @@ struct AddAssignmentViewModelTests {
         #expect(!viewModel.addToCalendar)
     }
 
+    @Test func difficultyDefaultsToMediumAndIsSaved() throws {
+        let viewModel = AddAssignmentViewModel(courses: courses)
+        #expect(viewModel.difficulty == .medium)
+
+        viewModel.title = "Lab report"
+        viewModel.difficulty = .hard
+
+        #expect(try #require(viewModel.makeAssignment()).difficulty == .hard)
+    }
+
+    @Test func editingKeepsAndChangesDifficulty() throws {
+        let existing = Assignment(title: "Essay", course: .english, dueDate: .now, difficulty: .easy)
+        let viewModel = AddAssignmentViewModel(courses: courses, editing: existing)
+        #expect(viewModel.difficulty == .easy)
+
+        viewModel.difficulty = .extreme
+
+        #expect(try #require(viewModel.makeAssignment()).difficulty == .extreme)
+    }
+
     @Test func noCoursesCannotBeSaved() {
         let viewModel = AddAssignmentViewModel(courses: [])
         viewModel.title = "Lab report"
