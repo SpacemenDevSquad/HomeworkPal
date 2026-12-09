@@ -104,16 +104,20 @@ struct DifficultySlider: View {
     }
 }
 
-/// A compact difficulty marker for rows and details: a gauge icon in the level's color, and its name.
+/// A compact difficulty marker: a gauge icon in the level's color, and optionally its name.
+/// VoiceOver always reads the name, even when it isn't shown.
 struct DifficultyLabel: View {
     let difficulty: Difficulty
+    var showsName = true
 
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: difficulty.gaugeSymbolName)
                 .foregroundStyle(difficulty.color)
                 .accessibilityHidden(true)
-            Text(difficulty.name)
+            if showsName {
+                Text(difficulty.name)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Difficulty: \(String(localized: difficulty.name))"))

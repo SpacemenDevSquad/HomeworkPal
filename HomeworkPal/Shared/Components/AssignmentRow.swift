@@ -134,9 +134,9 @@ struct AssignmentRow: View {
             Text(assignment.course.name)
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
-            DifficultyLabel(difficulty: assignment.difficulty)
+            // Icon only, to keep rows short; the detail screen spells out the level.
+            DifficultyLabel(difficulty: assignment.difficulty, showsName: false)
                 .font(.caption)
-                .foregroundStyle(Theme.secondaryText)
             if assignment.isAddedToCalendar {
                 Image(systemName: "calendar")
                     .font(.caption)
