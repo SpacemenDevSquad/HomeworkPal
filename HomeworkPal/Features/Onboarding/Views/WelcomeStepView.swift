@@ -8,19 +8,31 @@ struct WelcomeStepView: View {
 
     private static let promiseSpacing: CGFloat = 14
     private static let sectionSpacing: CGFloat = 40
+    private static let titleLineSpacing: CGFloat = 2
 
     var body: some View {
         VStack(spacing: Self.sectionSpacing) {
             Spacer()
 
-            Text("HomeworkPal")
-                .font(.largeTitle.bold())
-                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: Self.titleLineSpacing) {
+                Text("Welcome to")
+                    .font(.largeTitle)
+                Text("HomeworkPal")
+                    .font(.largeTitle.bold())
+            }
+            // Read as one heading, "Welcome to HomeworkPal", rather than two.
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: Self.promiseSpacing) {
                 promise("No account.")
                 promise("No ads.")
-                promise("Your data stays on your device.")
+                promise("Your data stays on your devices.")
+
+                Text("You have the option of adding your schedule to your Apple Calendar, and using your personal iCloud to keep your classes and assignments on all your devices. No data is ever shared with us.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .font(.title3)
 
