@@ -10,6 +10,8 @@ enum PreferenceKey {
     static let iCloudSyncEnabled = "iCloudSyncEnabled"
     /// When this device last finished syncing with iCloud successfully.
     static let lastICloudSyncDate = "lastICloudSyncDate"
+    /// Set once the student finishes or skips first-launch onboarding.
+    static let hasCompletedOnboarding = "hasCompletedOnboarding"
 
     /// Every key above, so Clear Data can remove them all.
     static let allKeys = [
@@ -19,6 +21,7 @@ enum PreferenceKey {
         dailySummaryMinutesAfterMidnight,
         overdueRemindersEnabled,
         iCloudSyncEnabled,
-        lastICloudSyncDate
+        lastICloudSyncDate,
+        hasCompletedOnboarding
     ]
 }
