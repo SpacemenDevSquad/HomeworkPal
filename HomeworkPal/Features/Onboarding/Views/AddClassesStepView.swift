@@ -32,7 +32,7 @@ struct AddClassesStepView: View {
             Button {
                 viewModel.finish()
             } label: {
-                Text(viewModel.hasDraftClasses ? "Continue" : "Skip for now")
+                Text(viewModel.hasClassesToSave ? "Continue" : "Skip for now")
                     .font(.headline)
                     .foregroundStyle(Theme.primaryText)
                     .frame(maxWidth: .infinity, minHeight: Theme.minimumTapTarget)
@@ -99,8 +99,9 @@ struct AddClassesStepView: View {
                     .submitLabel(.next)
                     .onSubmit {
                         viewModel.addDraftClass()
-                        // Stays in the field so the next class can be typed straight away.
-                        isNameFieldFocused = true
+                        // Stays in the field so the next class can be typed straight away. Refocused on the
+                        // next turn, after Return has resigned the field, so the change isn't lost.
+                        Task { @MainActor in isNameFieldFocused = true }
                     }
             }
             if let duplicateName = viewModel.duplicateName {

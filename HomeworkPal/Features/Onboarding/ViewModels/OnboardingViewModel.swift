@@ -38,6 +38,12 @@ final class OnboardingViewModel: ObservableObject {
         !draftClasses.isEmpty
     }
 
+    /// Whether finishing would save anything, including a name typed but not yet submitted.
+    /// Decides between "Continue" and "Skip for now", so the button never says Skip while it would save.
+    var hasClassesToSave: Bool {
+        hasDraftClasses || !newClassName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     var isFinished: Bool {
         userDefaults.bool(forKey: PreferenceKey.hasCompletedOnboarding)
     }

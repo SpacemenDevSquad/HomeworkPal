@@ -98,6 +98,17 @@ struct OnboardingViewModelTests {
         #expect(CourseColorOption.all.contains { $0.hex == lastHex })
     }
 
+    @Test func typedNameCountsAsClassToSave() throws {
+        let (viewModel, userDefaults, suiteName) = try makeViewModel()
+        defer { userDefaults.removePersistentDomain(forName: suiteName) }
+
+        #expect(!viewModel.hasClassesToSave)
+        viewModel.newClassName = "   "
+        #expect(!viewModel.hasClassesToSave)
+        viewModel.newClassName = "English"
+        #expect(viewModel.hasClassesToSave)
+    }
+
     @Test func continueSavesClassesAndFinishes() throws {
         let planner = PlannerViewModel(courses: [], assignments: [])
         let (viewModel, userDefaults, suiteName) = try makeViewModel(planner: planner)
