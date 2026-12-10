@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DashboardView: View {
     private static let iPadEmptyStateTopPadding: CGFloat = 160
+    private static let filterDotSize: CGFloat = 10
 
     @StateObject private var viewModel: DashboardViewModel
     @Environment(NotificationsViewModel.self) private var notifications
@@ -23,7 +24,14 @@ struct DashboardView: View {
                 if viewModel.isEmpty {
                     emptyState
                 } else {
-                    assignmentList
+                    if let course = viewModel.selectedCourse {
+                        filterBanner(for: course)
+                    }
+                    if viewModel.isFilteredEmpty {
+                        filteredEmptyState
+                    } else {
+                        assignmentList
+                    }
                 }
             }
             .background(Theme.background)
@@ -34,7 +42,14 @@ struct DashboardView: View {
             .navigationDestination(for: AssignmentLink.self) { link in
                 AssignmentDetailView(planner: planner, assignmentID: link.id)
             }
+            .animation(.default, value: viewModel.selectedCourseID)
+            .animation(.default, value: viewModel.sortOrder)
             .toolbar {
+                if !viewModel.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        filterMenu
+                    }
+                }
                 AddToolbarButton(
                     accessibilityLabel: Text("Add Assignment"),
                     action: viewModel.startAddingAssignment
@@ -71,6 +86,78 @@ struct DashboardView: View {
         )
         .foregroundStyle(Theme.primaryText)
         // Sits lower on iPad's taller screen instead of crowding the title.
+        .padding(.top, horizontalSizeClass == .regular ? Self.iPadEmptyStateTopPadding : 0)
+    }
+
+    // MARK: - Class filter
+
+    private var filterMenu: some View {
+        Menu {
+            Picker("Show", selection: $viewModel.selectedCourseID) {
+                Text("All Classes").tag(Course.ID?.none)
+                if !viewModel.filterClasses.isEmpty {
+                    Section("Classes") {
+                        ForEach(viewModel.filterClasses) { course in
+                            Text(course.name).tag(Optional(course.id))
+                        }
+                    }
+                }
+                if !viewModel.filterActivities.isEmpty {
+                    Section("Activities") {
+                        ForEach(viewModel.filterActivities) { course in
+                            Text(course.name).tag(Optional(course.id))
+                        }
+                    }
+                }
+            }
+
+            Section("Sort") {
+                Picker("Sort", selection: $viewModel.sortOrder) {
+                    ForEach(UpcomingSortOrder.allCases) { order in
+                        Text(order.title).tag(order)
+                    }
+                }
+            }
+        } label: {
+            // Filled while a filter is on, so it's clear some work is hidden.
+            Image(systemName: viewModel.isFiltering
+                ? "line.3.horizontal.decrease.circle.fill"
+                : "line.3.horizontal.decrease.circle")
+                .foregroundStyle(Theme.primaryText)
+        }
+        .accessibilityLabel(Text("Filter and Sort"))
+        .accessibilityValue(viewModel.selectedCourse.map { Text($0.name) } ?? Text("All Classes"))
+    }
+
+    /// Shown above the list while filtered, naming the class and offering a one-tap way back to everything.
+    private func filterBanner(for course: Course) -> some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(course.color)
+                .frame(width: Self.filterDotSize, height: Self.filterDotSize)
+                .accessibilityHidden(true)
+            Text("Showing only \(course.name)")
+                .font(.subheadline.weight(.medium))
+                .lineLimit(2)
+            Spacer()
+            Button("Show All", action: viewModel.clearFilter)
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Theme.minimumTapTarget)
+        }
+        .foregroundStyle(Theme.primaryText)
+        .padding(.horizontal, 14)
+        .background(Theme.surface, in: .rect(cornerRadius: Theme.cornerRadius))
+        .padding(.horizontal)
+        .padding(.top, 4)
+    }
+
+    private var filteredEmptyState: some View {
+        ContentUnavailableView(
+            "Nothing Due",
+            systemImage: "line.3.horizontal.decrease.circle",
+            description: Text("Nothing is due for \(viewModel.selectedCourse?.name ?? "").")
+        )
+        .foregroundStyle(Theme.primaryText)
         .padding(.top, horizontalSizeClass == .regular ? Self.iPadEmptyStateTopPadding : 0)
     }
 

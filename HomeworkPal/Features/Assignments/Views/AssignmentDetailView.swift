@@ -90,6 +90,9 @@ struct AssignmentDetailView: View {
                     }
                 }
                 LabeledContent(assignment.course.kind == .activity ? "Activity" : "Class", value: assignment.course.name)
+                LabeledContent("Difficulty") {
+                    DifficultyLabel(difficulty: assignment.difficulty)
+                }
                 LabeledContent("Apple Calendar") {
                     Text(assignment.isAddedToCalendar ? "Added" : "Not Added")
                 }

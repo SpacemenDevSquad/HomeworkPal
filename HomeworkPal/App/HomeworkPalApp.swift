@@ -14,6 +14,8 @@ struct HomeworkPalApp: App {
     /// Schedules reminders and opens the assignment behind a tapped notification.
     @State private var notifications: NotificationsViewModel
     @Environment(\.scenePhase) private var scenePhase
+    /// First launch shows onboarding instead of the tab bar until the student finishes or skips it.
+    @AppStorage(PreferenceKey.hasCompletedOnboarding) private var hasCompletedOnboarding = false
 
     init() {
         let planner = PlannerViewModel(
@@ -42,7 +44,14 @@ struct HomeworkPalApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            // The tasks below stay on the group, so syncing and notifications run during onboarding too.
+            Group {
+                if hasCompletedOnboarding {
+                    RootTabView()
+                } else {
+                    OnboardingView(planner: planner)
+                }
+            }
                 .environment(planner)
                 .environment(syncStatus)
                 .environment(notifications)
